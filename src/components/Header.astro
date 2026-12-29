@@ -7,21 +7,33 @@ import type { Locale } from '../i18n/locales';
 interface Props {
   locale: Locale;
   page: PageId;
+  landing: boolean;
 }
 
-const { locale, page } = Astro.props;
+const { locale, page, landing } = Astro.props;
 const t = dictionary(locale.code);
 ---
 
-<header class="header">
+<header class:list={['header', { landing }]}>
   <div class="container bar">
     <a class="home" href={pageHref('home', locale)} aria-label={`${t.site.name}: ${t.nav.home}`}>
-      <Mark size={40} />
+      <Mark size={landing ? 52 : 40} />
       <span class="display name">{t.site.name}</span>
     </a>
     <nav class="nav" aria-label={t.site.name}>
-      <a class="link" href={pageHref('privacy', locale)}>{t.nav.privacy}</a>
-      <LanguageSwitcher current={locale} page={page} />
+      {landing ? (
+        <>
+          <div class="sections">
+            <a class="link" href="#try">{t.landing.how}</a>
+            <a class="link" href="#tour">{t.landing.features}</a>
+            <a class="link" href="#privacy">{t.landing.privacyLabel}</a>
+          </div>
+          <a class="link display try" href="#try">{t.landing.trySplit} ↓</a>
+        </>
+      ) : (
+        <a class="link" href={pageHref('privacy', locale)}>{t.nav.privacy}</a>
+      )}
+      <LanguageSwitcher current={locale} page={page} variant={landing ? 'full' : 'compact'} />
     </nav>
   </div>
 </header>
@@ -73,6 +85,98 @@ const t = dictionary(locale.code);
 
   .link:hover {
     text-decoration: underline;
+  }
+
+  .landing {
+    background: #faf4de;
+    color: #20180f;
+    border: 0;
+  }
+
+  .landing .bar {
+    max-width: 1160px;
+    width: 90%;
+    padding-inline: 0;
+    min-height: 94px;
+    border-bottom: 2px solid;
+  }
+
+  .landing .home {
+    gap: 6px;
+  }
+
+  .landing .name {
+    font-size: 29px;
+    letter-spacing: -1.4px;
+  }
+
+  .landing .nav {
+    flex: 1;
+    justify-content: space-evenly;
+    font-size: 1rem;
+  }
+
+  .sections {
+    display: flex;
+    gap: clamp(10px, 2.4vw, 30px);
+    margin-inline: auto;
+  }
+
+  .try {
+    background: #20180f;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 14px;
+    min-height: 46px;
+    font-weight: 800;
+  }
+
+  @media (min-width: 370px) {
+    .landing :global(summary) {
+      border: 1.5px solid;
+      border-radius: 12px;
+      padding-inline: 8px;
+      gap: 6px;
+    }
+
+    .landing :global(summary .chip) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .sections, .try {
+      display: none;
+    }
+
+    .landing .nav {
+      flex: none;
+      font-size: 0.875rem;
+    }
+
+    .landing .bar {
+      min-height: 76px;
+    }
+
+    .landing .name {
+      font-size: 21px;
+      letter-spacing: -1px;
+    }
+
+    .landing .home :global(img) {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  @media (width < 370px) {
+    .landing :global(summary .name) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
 
   @media (max-width: 26em) {

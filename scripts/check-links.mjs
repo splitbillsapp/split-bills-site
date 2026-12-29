@@ -42,6 +42,13 @@ let broken = 0;
 
 for (const file of await htmlFiles(dist)) {
   const html = await readFile(file, 'utf8');
+  const ids = new Set(Array.from(html.matchAll(/\sid="([^"]+)"/g), (match) => match[1]));
+  for (const [, fragment] of html.matchAll(/\shref="#([^"]+)"/g)) {
+    if (!ids.has(fragment)) {
+      broken += 1;
+      console.error(`check-links: ${path.relative(dist, file)} -> #${fragment} has no target`);
+    }
+  }
   const urls = new Set();
   for (const match of html.matchAll(attribute)) {
     for (const candidate of (match[1] ?? '').split(',')) {

@@ -49,7 +49,9 @@ app first. Fonts are self-hosted from the Fontsource packages (`src/assets/fonts
 fonts API, which also generates the size-adjusted fallbacks. The site makes no third-party
 requests and sets no cookies.
 
-Screenshots in `src/assets/screens` are copies of `docs/screenshots` in the app repo. The header
+The homepage uses localized screenshots in `src/assets/screens/{en-US,zh-HK,zh-TW}` copied from
+`store/play/raw/<locale>` in the app repo. Its copy and calculator examples live under `landing`
+in each dictionary. The calculator runs in the browser without saving any inputs. The header
 mark and favicons are rasterised from `assets/icon-source/icon.svg` there:
 
 ```sh

@@ -1,23 +1,36 @@
 ---
 import LanguageSwitcher from './LanguageSwitcher.astro';
+import Mark from './Mark.astro';
+import StoreBadge from './StoreBadge.astro';
 import { dictionary, fill, pageHref, type PageId } from '../i18n';
 import type { Locale } from '../i18n/locales';
 
 interface Props {
   locale: Locale;
   page: PageId;
+  landing: boolean;
 }
 
-const { locale, page } = Astro.props;
+const { locale, page, landing } = Astro.props;
 const t = dictionary(locale.code);
 ---
 
-<footer class="footer">
+<footer class:list={['footer', { landing }]}>
   <div class="container inner">
+    {landing && (
+      <div class="primary">
+        <a class="brand display" href={pageHref('home', locale)} aria-label={`${t.site.name}: ${t.nav.home}`}>
+          <Mark size={52} />
+          {t.site.name}
+        </a>
+        <StoreBadge locale={locale.code} />
+        <a class="support" href={`mailto:${t.site.supportEmail}`}>{t.site.supportEmail} ↗</a>
+      </div>
+    )}
     <ul class="links">
       <li><a href={pageHref('privacy', locale)}>{t.footer.privacy}</a></li>
       <li><a href={pageHref('deleteAccount', locale)}>{t.footer.deleteAccount}</a></li>
-      <li><a href={`mailto:${t.site.supportEmail}`}>{t.site.supportEmail}</a></li>
+      {!landing && <li><a href={`mailto:${t.site.supportEmail}`}>{t.site.supportEmail}</a></li>}
     </ul>
     <LanguageSwitcher current={locale} page={page} variant="full" opens="up" />
     <p class="made">{fill(t.footer.madeBy, { developer: t.site.developer })}</p>
@@ -64,5 +77,79 @@ const t = dictionary(locale.code);
     color: var(--color-text-muted);
     font-size: var(--text-caption);
     font-weight: 500;
+  }
+
+  .landing {
+    margin-block-start: 0;
+    background: #faf4de;
+    color: #20180f;
+    border: 0;
+    font-size: 1rem;
+  }
+
+  .landing .inner {
+    width: min(1160px, 90%);
+    max-width: none;
+    padding: 28px 0;
+  }
+
+  .primary, .brand, .support {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .primary {
+    width: 100%;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .brand {
+    gap: 6px;
+    font-size: 29px;
+    letter-spacing: -1.4px;
+  }
+
+  .support:hover {
+    text-decoration: underline;
+  }
+
+  .primary :global(.soon) {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+  }
+
+  @media (max-width: 900px) {
+    .primary {
+      flex-direction: column;
+    }
+
+    .brand {
+      font-size: 21px;
+      letter-spacing: -1px;
+    }
+
+    .brand :global(img) {
+      width: 40px;
+      height: 40px;
+    }
+
+    .landing .inner {
+      align-items: center;
+    }
+
+    .landing .links {
+      justify-content: center;
+    }
+
+    .landing :global(.opens-up .menu) {
+      left: 50%;
+      transform: translateX(-50%);
+    }
   }
 </style>

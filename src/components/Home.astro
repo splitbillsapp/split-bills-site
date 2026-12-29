@@ -1,274 +1,102 @@
 ---
-import entry from '../assets/screens/entry.png';
-import person from '../assets/screens/person.png';
-import FeatureCard from './FeatureCard.astro';
-import PhoneFrame from './PhoneFrame.astro';
-import RecordSticker from './RecordSticker.astro';
-import StoreBadge from './StoreBadge.astro';
+import { Image } from 'astro:assets';
+import { receipt } from './receipt';
 import Site from '../layouts/Site.astro';
 import { dictionary, pageHref } from '../i18n';
 import type { Locale } from '../i18n/locales';
+import '../styles/landing.css';
 
-interface Props {
-  locale: Locale;
-}
-
+interface Props { locale: Locale }
 const { locale } = Astro.props;
-const t = dictionary(locale.code);
+const { site, landing: t } = dictionary(locale.code);
+const folder = { en: 'en-US', 'zh-Hant-HK': 'zh-HK', 'zh-Hant-TW': 'zh-TW' }[locale.code];
+const images = import.meta.glob<{default: ImageMetadata}>('../assets/screens/*/*.png', { eager: true });
+function screen(file: string) {
+  const image = images[`../assets/screens/${folder}/${file}.png`];
+  if (!image) throw new Error(`Missing screenshot: ${folder}/${file}`);
+  return image.default;
+}
+const files = ['2-split','3-iou','4-person','5-nudge','7-calendar'];
+const first = t.scenarios[0]!;
+const initialRows = receipt(first, t.names, first.amount, first.count);
 ---
 
-<Site title={`${t.site.name}: ${t.site.tagline}`} description={t.site.description} page="home">
-  <section class="container hero">
-    <div class="hero-copy">
-      <h1>{t.site.tagline}</h1>
-      <p class="lede">{t.home.lede}</p>
-      <p class="reassurance">{t.home.reassurance}</p>
-      <StoreBadge locale={locale.code} />
-    </div>
-    <figure class="hero-visual" aria-label={t.home.hero.label}>
-      <PhoneFrame
-        class="hero-phone"
-        screen={person}
-        alt={t.home.hero.screenAlt}
-        widths={[236, 300]}
-        sizes="(min-width: 60em) 300px, 62vw"
-        tilt="left-slight"
-        loading="eager"
-      />
-      <ul class="records">
-        {
-          t.home.hero.records.map((record, index) => (
-            <RecordSticker class={`record-${index + 1}`} {...record} />
-          ))
-        }
-      </ul>
-    </figure>
-  </section>
-
-  <section class="container features">
-    <h2>{t.home.features.heading}</h2>
-    <div class="benefits">
-      <ul class="feature-list">
-        {t.home.features.items.map((item) => <FeatureCard {...item} />)}
-      </ul>
-      <PhoneFrame
-        class="entry-phone"
-        screen={entry}
-        alt={t.home.features.screenAlt}
-        widths={[260, 320, 640]}
-        sizes="(min-width: 60em) 320px, 260px"
-        tilt="right-slight"
-        shadow="xl"
-      />
-    </div>
-  </section>
-
-  <section class="container">
-    <div class="privacy">
-      <h2>{t.home.privacy.heading}</h2>
-      <p>{t.home.privacy.body}</p>
-      <a href={pageHref('privacy', locale)}>{t.home.privacy.link}</a>
-    </div>
-  </section>
-
-
-  <section class="container cta">
-    <h2>{t.home.cta.heading}</h2>
-    <StoreBadge locale={locale.code} size="lg" />
-  </section>
+<Site title={`${site.name}: ${[...t.intro,t.highlight].join(locale.cjk ? '' : ' ')}`} description={site.description} page="home" landing>
+  <div class="showcase">
+    <section class="wrap hero">
+      <div class="copy">
+        <h1>
+          {t.intro.map(line => <Fragment>{line}<br /></Fragment>)}
+          <span class="line">{t.highlight}<svg aria-hidden="true" viewBox="0 0 450 26"><path d="M4 20Q180 -3 442 15Q210 10 35 24" stroke="#ff8978" stroke-width="8" fill="#ff8978"></path></svg></span>
+        </h1>
+        <p>{t.lede}</p>
+        <div class="row">
+          <a class="btn" href="#try">{t.trySplit} <span aria-hidden="true">↓</span></a>
+          <a class="link" href="#tour">{t.explore}</a>
+        </div>
+        <small>{t.trust.map(item => <span>✓ {item}</span>)}</small>
+      </div>
+      <div class="stage">
+        <Image class="phone" src={screen('1-home')} alt={t.alt} widths={[320,640]} sizes="(max-width: 800px) 48vw, 283px" priority />
+        <svg aria-hidden="true" class="spark" viewBox="0 0 80 90"><path d="M29 6Q30 36 56 39Q32 43 29 77Q26 44 3 39Q26 36 29 6M65 51Q66 65 78 67Q66 69 65 83Q64 69 52 67Q64 65 65 51" fill="#ffda73" stroke="currentColor" stroke-width="3"></path></svg>
+        <svg aria-hidden="true" class="pizza" viewBox="0 0 180 180" stroke="#20180f" stroke-width="4" stroke-linejoin="round"><path d="M18 47Q76 -6 160 28L104 162Z" stroke="white" stroke-width="21" fill="white"></path><path d="M18 47Q76 -6 160 28L104 162Z" fill="#ffda62"></path><path d="M19 61Q3 54 15 38Q75 -9 163 22Q177 37 157 46Q83 19 19 61Z" fill="#eda05d"></path><g fill="#ff7966"><circle cx="65" cy="65" r="14"></circle><circle cx="123" cy="58" r="12"></circle><circle cx="101" cy="111" r="12"></circle></g><path d="M84 77v5m24 -9v5m-18 6q7 10 13 -2" fill="none" stroke-linecap="round"></path></svg>
+        <div class="ticket">{t.ticket}<b>{t.price}</b></div>
+      </div>
+    </section>
+    <div class="band">{t.band.join('  ✦  ')}</div>
+    <section id="try" data-demo={JSON.stringify({scenarios:t.scenarios,names:t.names,error:t.error})}>
+      <div class="wrap demo">
+        <div>
+          <h2>{t.demo[0]}<br />{t.demo[1]}</h2>
+          <p id="hint">{first.hint}</p>
+          <div class="tabs" hidden id="modes">
+            {t.scenarios.map((item,i) => <button aria-pressed={i===0}>{item.label}</button>)}
+          </div>
+        </div>
+        <div class="receipt">
+          <h3 id="receipt-title">{first.title}</h3>
+          <label class="row">
+            <span id="unit">{first.unit}</span>
+            <input id="amount" disabled required aria-describedby="result" type="number" inputmode="numeric" min="0" max="999999" step="1" value={first.amount} />
+          </label>
+          <div class="row" id="people">
+            {t.people}
+            <div class="row">
+              <button aria-label={t.minus} id="minus" disabled>−</button>
+              <b id="count">{first.count}</b>
+              <button aria-label={t.plus} id="plus" disabled>+</button>
+            </div>
+          </div>
+          <output id="result" for="amount" aria-live="polite">
+            {initialRows.map(({ label, money }, i) => (
+              <span class:list={['row', { total: i === initialRows.length - 1 }]}>{label}<b>{money}</b></span>
+            ))}
+          </output>
+        </div>
+      </div>
+    </section>
+    <section class="wrap" id="tour">
+      <h2>{t.tour}</h2>
+      <div class="tabs" hidden id="screens">
+        {t.slides.map((slide,i) => <button aria-pressed={i===0}>{slide.label}</button>)}
+      </div>
+      <div aria-live="polite">
+        {t.slides.map((slide,i) => (
+          <article class="gallery">
+            <Image class="phone" src={screen(files[i]!)} alt={slide.alt} widths={[300,600]} sizes="(max-width: 800px) 55vw, 265px" loading="lazy" />
+            <div><h3>{slide.title}</h3><p>{slide.body}</p></div>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section id="privacy">
+      <h2>{t.privacy.heading}</h2>
+      <p>{t.privacy.body}</p>
+      <a href={pageHref('privacy',locale)}>{t.privacy.link} ↗</a>
+    </section>
+  </div>
 </Site>
 
-<style>
-  section + section {
-    margin-block-start: var(--space-section);
-  }
-
-  h2 {
-    margin-block-end: var(--space-lg);
-  }
-
-  /* Hero */
-  .hero {
-    display: grid;
-    gap: var(--space-xxl);
-    padding-block-start: var(--space-xxl);
-  }
-
-  .hero-copy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-xl);
-  }
-
-  .lede {
-    max-width: 30ch;
-    font-size: var(--text-lede);
-    text-wrap: pretty;
-  }
-
-  /* Every child is absolutely positioned, so the figure needs an explicit width to have any size. */
-  .hero-visual {
-    position: relative;
-    width: 100%;
-    max-width: 30rem;
-    aspect-ratio: 358 / 540;
-  }
-
-  .hero-visual :global(.hero-phone) {
-    position: absolute;
-    top: 4%;
-    left: 1%;
-    width: 62%;
-  }
-
-  .records {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .records > :global(li) {
-    position: absolute;
-    width: 54%;
-    --tilt: 0deg;
-    rotate: var(--tilt);
-    animation: land 480ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-  }
-
-  .records > :global(.record-1) {
-    top: 18%;
-    left: 48%;
-    --tilt: var(--tilt-right);
-    animation-delay: 240ms;
-  }
-
-  .records > :global(.record-2) {
-    top: 41%;
-    left: 44%;
-    width: 55%;
-    --tilt: var(--tilt-left);
-    animation-delay: 380ms;
-  }
-
-  .records > :global(.record-3) {
-    top: 64%;
-    left: 50%;
-    --tilt: var(--tilt-right-slight);
-    animation-delay: 520ms;
-  }
-
-  /* Movement only: an opacity ramp leaves the text below AA contrast while it runs. */
-  @keyframes land {
-    from {
-      translate: 0 -28px;
-    }
-
-    to {
-      translate: 0 0;
-    }
-  }
-
-  .reassurance {
-    font-size: 0.9375rem;
-    font-weight: 700;
-  }
-
-  .features h2 {
-    max-width: 24ch;
-  }
-
-  .benefits {
-    display: grid;
-    gap: var(--space-xxl);
-    align-items: start;
-  }
-
-  .feature-list {
-    display: grid;
-    gap: var(--space-lg);
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .benefits :global(.entry-phone) {
-    width: 260px;
-    max-width: 100%;
-    justify-self: center;
-  }
-
-  /* Privacy */
-  .privacy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-lg);
-    padding: var(--space-xl) var(--space-xl);
-    background: var(--color-text);
-    color: var(--color-on-ink);
-    border-radius: var(--radius-xl);
-  }
-
-  .privacy h2 {
-    margin: 0;
-    font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.25rem);
-  }
-
-  .privacy p {
-    max-width: 44ch;
-  }
-
-  .privacy a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 700;
-  }
-
-  .privacy a:focus-visible {
-    outline-color: var(--color-on-ink);
-  }
-
-  /* Closing call to action */
-  .cta {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-lg);
-    text-align: center;
-  }
-
-  .cta h2 {
-    margin: 0;
-  }
-
-  @media (min-width: 60em) {
-    .hero {
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-      align-items: center;
-      gap: var(--space-xxl);
-      padding-block-start: var(--space-section);
-    }
-
-    .hero-visual {
-      max-width: 34rem;
-      justify-self: end;
-    }
-
-    .benefits {
-      grid-template-columns: minmax(0, 1fr) 320px;
-      gap: var(--space-xxl);
-    }
-
-    .benefits :global(.entry-phone) {
-      width: 320px;
-    }
-
-    .privacy {
-      padding: var(--space-xxl) calc(var(--space-xxl) + var(--space-sm));
-    }
-  }
-</style>
+<script>
+  import './landing';
+</script>

@@ -39,6 +39,41 @@ export interface Dictionary {
     body: string;
     home: string;
   };
+  landing: {
+    how: string;
+    features: string;
+    privacyLabel: string;
+    trySplit: string;
+    intro: string[];
+    highlight: string;
+    lede: string;
+    explore: string;
+    trust: string[];
+    alt: string;
+    ticket: string;
+    price: string;
+    band: string[];
+    demo: string[];
+    people: string;
+    minus: string;
+    plus: string;
+    names: string[];
+    error: string;
+    scenarios: {
+      label: string;
+      title: string;
+      hint: string;
+      unit: string;
+      currency: 'HK$' | 'NT$' | '¥';
+      loan?: boolean;
+      amount: number;
+      count: number;
+      result: string;
+    }[];
+    tour: string;
+    slides: { label: string; title: string; body: string; alt: string }[];
+    privacy: { heading: string; body: string; link: string };
+  };
   home: {
     lede: string;
     reassurance: string;

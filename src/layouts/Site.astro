@@ -13,9 +13,10 @@ interface Props {
   page: PageId;
   /** For pages served at arbitrary URLs, like the 404: no canonical, not indexed. */
   noindex?: boolean;
+  landing?: boolean;
 }
 
-const { title, description, page, noindex = false } = Astro.props;
+const { title, description, page, noindex = false, landing = false } = Astro.props;
 const locale = currentLocale(Astro.currentLocale);
 const t = dictionary(locale.code);
 const site = Astro.site ?? new URL('https://splitbillsapp.com');
@@ -72,11 +73,11 @@ const ogImage = new URL(`${pageHref('home', locale)}og.png`, site);
   </head>
   <body>
     <a class="skip" href="#content">{t.nav.skipToContent}</a>
-    <Header locale={locale} page={page} />
+    <Header locale={locale} page={page} landing={landing} />
     <main id="content" tabindex="-1">
       <slot />
     </main>
-    <Footer locale={locale} page={page} />
+    <Footer locale={locale} page={page} landing={landing} />
   </body>
 </html>
 
